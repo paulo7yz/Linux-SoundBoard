@@ -16,6 +16,7 @@ use crate::timer_registry::TimerRegistry;
 
 use super::dialogs::DialogHost;
 use super::dnd_import;
+use super::myinstants::MyinstantsPanel;
 use super::settings;
 use super::sound_list::SoundList;
 use super::tabs_sidebar::TabsSidebar;
@@ -137,6 +138,28 @@ pub fn build_window(
         "Window build latency: phase=sound_list elapsed_us={}",
         build_started.elapsed().as_micros()
     );
+    let myinstants = MyinstantsPanel::new(Arc::clone(&state), sound_list.clone());
+    let content_stack = gtk4::Stack::new();
+    content_stack.set_vexpand(true);
+    content_stack.set_hexpand(true);
+    content_stack.set_transition_type(gtk4::StackTransitionType::Crossfade);
+    content_stack.set_transition_duration(120);
+    content_stack.add_titled(sound_list.widget(), Some("library"), "Biblioteca");
+    content_stack.add_titled(myinstants.widget(), Some("myinstants"), "Myinstants");
+
+    let view_switcher = gtk4::StackSwitcher::new();
+    view_switcher.set_stack(Some(&content_stack));
+    view_switcher.set_halign(gtk4::Align::Start);
+    view_switcher.set_margin_start(10);
+    view_switcher.set_margin_top(6);
+    view_switcher.set_margin_bottom(2);
+
+    let right_pane = GtkBox::new(Orientation::Vertical, 0);
+    right_pane.set_vexpand(true);
+    right_pane.set_hexpand(true);
+    right_pane.append(&view_switcher);
+    right_pane.append(&content_stack);
+
     let sidebar_paned = Paned::new(Orientation::Horizontal);
     sidebar_paned.set_vexpand(true);
     sidebar_paned.set_wide_handle(true);
@@ -144,7 +167,7 @@ pub fn build_window(
     sidebar_paned.set_resize_end_child(true);
     sidebar_paned.set_shrink_start_child(false);
     sidebar_paned.set_start_child(Some(tabs.widget()));
-    sidebar_paned.set_end_child(Some(sound_list.widget()));
+    sidebar_paned.set_end_child(Some(&right_pane));
     sidebar_paned.set_position(220);
     sidebar_paned.connect_position_notify(|paned| {
         let position = cap_sidebar_width(paned.position());
