@@ -4,6 +4,7 @@ mod dnd_import;
 pub mod icons;
 pub mod menu;
 pub mod myinstants;
+pub mod myinstants_parser;
 pub mod settings;
 mod settings_folders;
 mod settings_hotkeys;
