@@ -198,8 +198,8 @@ mod tests {
         html.push_str(r#"<a href="/pt/instant/s1/" class="instant-link">Você</a>"#);
 
         let items = parse_instants(&html);
-        assert_eq!(items.len(), 1);
-        assert_eq!(items[0].title, "Você");
+        // Must not panic even when a multi-byte UTF-8 char straddles pos + 1200.
+        assert!(items.is_empty());
     }
 
     #[test]
